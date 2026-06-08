@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRH - Bureaux</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">👔</div>
+                <div class="brand-text">
+                    <h2>GRH Système</h2><span>Gestion du Personnel</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Principal</div>
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span>Tableau de Bord</a>
+                <div class="nav-section-label">Gestion</div>
+                <a href="employes.html" class="nav-item"><span class="nav-icon">👥</span>Employés</a>
+                <a href="services.html" class="nav-item"><span class="nav-icon">🏢</span>Services</a>
+                <a href="bureaux.html" class="nav-item active"><span class="nav-icon">🚪</span>Bureaux</a>
+                <a href="postes.html" class="nav-item"><span class="nav-icon">💼</span>Postes</a>
+                <a href="postes_superieurs.html" class="nav-item"><span class="nav-icon">⭐</span>Postes Supérieurs</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div>
+                        <div class="user-name" id="sidebar-username">GRH</div>
+                        <div class="user-role">Gestionnaire RH</div>
+                    </div>
+                </div>
+                <button class="btn-logout" id="btn-logout">🚪 Se déconnecter</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h1>🚪 Gestion des Bureaux</h1>
+                    <p>Gérer les bureaux par service</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn btn-primary" id="btn-add">➕ Nouveau Bureau</button>
+                </div>
+            </div>
+            <div class="page-content">
+                <div class="card">
+                    <div class="card-header"><span class="card-title">🚪 Liste des Bureaux</span><span id="count"
+                            style="font-size:13px;color:var(--text-muted)"></span></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Numéro</th>
+                                    <th>Bureau</th>
+                                    <th>Service</th>
+                                    <th>Employés</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody">
+                                <tr>
+                                    <td colspan="5" style="text-align:center;padding:30px">⏳ Chargement...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal-form">
+        <div class="modal" style="max-width:480px;">
+            <div class="modal-header">
+                <h2 id="modal-title">➕ Nouveau Bureau</h2>
+                <button class="modal-close" onclick="closeModal('modal-form')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-item" data-mode="add" data-id="">
+                    <div class="form-group"><label>Numéro du bureau</label><input type="text" id="f-numero"
+                            class="form-control" placeholder="Ex: B-101"></div>
+                    <div class="form-group"><label>Libellé *</label><input type="text" id="f-libelle"
+                            class="form-control" required placeholder="Nom du bureau"></div>
+                    <div class="form-group"><label>Service *</label>
+                        <select id="f-service" class="form-control" required>
+                            <option value="">— Sélectionner —</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer" style="padding:0;margin-top:16px;">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('modal-form')">Annuler</button>
+                        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        let services = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            const svcRes = await apiCall('services.php');
+            services = svcRes.data || [];
+            const sel = document.getElementById('f-service');
+            services.forEach(s => sel.innerHTML += `<option value="${s.id}">${s.libelle}</option>`);
+            loadItems();
+            document.getElementById('btn-add').addEventListener('click', () => {
+                document.getElementById('form-item').reset();
+                document.getElementById('modal-title').textContent = '➕ Nouveau Bureau';
+                document.getElementById('form-item').dataset.mode = 'add';
+                document.getElementById('form-item').dataset.id = '';
+                openModal('modal-form');
+            });
+            document.getElementById('form-item').addEventListener('submit', handleSubmit);
+        });
+
+        async function loadItems() {
+            const res = await apiCall('bureaux.php');
+            document.getElementById('count').textContent = `${res.data?.length || 0} bureau(x)`;
+            const tbody = document.getElementById('tbody');
+            if (!res.data?.length) { tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🚪</div><h3>Aucun bureau</h3></div></td></tr>'; return; }
+            tbody.innerHTML = res.data.map(b => `<tr>
+        <td><span class="matricule-badge">${b.numero || '—'}</span></td>
+        <td><strong>🚪 ${b.libelle}</strong></td>
+        <td>🏢 ${b.service || '—'}</td>
+        <td><span class="badge badge-info">👥 ${b.nb_employes || 0}</span></td>
+        <td><div style="display:flex;gap:6px">
+            <button class="btn-icon btn-edit" onclick="editItem(${b.id})">✏️</button>
+            <button class="btn-icon btn-delete" onclick="deleteItem(${b.id}, '${b.libelle}')">🗑️</button>
+        </div></td>
+    </tr>`).join('');
+        }
+
+        async function editItem(id) {
+            const res = await apiCall('bureaux.php', 'GET', null, `id=${id}`);
+            const b = res.data;
+            document.getElementById('f-numero').value = b.numero || '';
+            document.getElementById('f-libelle').value = b.libelle;
+            document.getElementById('f-service').value = b.id_service;
+            document.getElementById('modal-title').textContent = '✏️ Modifier le Bureau';
+            document.getElementById('form-item').dataset.mode = 'edit';
+            document.getElementById('form-item').dataset.id = id;
+            openModal('modal-form');
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const mode = e.target.dataset.mode, id = e.target.dataset.id;
+            const data = { numero: document.getElementById('f-numero').value, libelle: document.getElementById('f-libelle').value, id_service: document.getElementById('f-service').value };
+            const res = mode === 'edit' ? await apiCall('bureaux.php', 'PUT', data, `id=${id}`) : await apiCall('bureaux.php', 'POST', data);
+            if (res.success) { showToast(res.message, 'success'); closeModal('modal-form'); loadItems(); }
+            else showToast(res.message, 'error');
+        }
+
+        async function deleteItem(id, name) {
+            if (!confirmAction(`Supprimer le bureau "${name}" ?`)) return;
+            const res = await apiCall('bureaux.php', 'DELETE', null, `id=${id}`);
+            if (res.success) { showToast(res.message, 'success'); loadItems(); }
+            else showToast(res.message, 'error');
+        }
+    </script>
+</body>
+
+</html>

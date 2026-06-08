@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRH - Fiche Employé</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ===== TABS ===== */
+        .suivi-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .suivi-tab {
+            padding: 9px 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+            position: relative;
+            transition: all .2s;
+        }
+        .suivi-tab:hover { background: var(--hover); }
+        .suivi-tab.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .suivi-tab[data-count]::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -6px; right: -6px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* ===== PANELS ===== */
+        .suivi-panel { display: none; }
+        .suivi-panel.active { display: block; }
+
+        .empty-msg {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* ===== TABLE SUIVI ===== */
+        .suivi-table-wrap { overflow-x: auto; }
+        .suivi-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        .suivi-table thead tr {
+            background: var(--primary);
+            color: #fff;
+        }
+        .suivi-table th {
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .suivi-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        .suivi-table tbody tr:hover { background: var(--hover); }
+
+        /* ===== ACTIONS ===== */
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+        .btn-action {
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: transform .15s, opacity .15s;
+        }
+        .btn-action:hover { transform: scale(1.12); opacity: .85; }
+        .btn-edit-record  { background: #eef4ff; color: #3b5bdb; }
+        .btn-delete-record{ background: #fff0f0; color: #e03131; }
+
+        /* ===== BADGES ===== */
+        .badge-statut {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-en_attente { background:#fff3cd; color:#856404; }
+        .badge-accepte    { background:#d1e7dd; color:#0a3622; }
+        .badge-refuse     { background:#f8d7da; color:#842029; }
+        .badge-sanction   { background:#f8d7da; color:#842029; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; display:inline-block; }
+
+        /* ===== FORM GROUPS ===== */
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        textarea.form-control { resize: vertical; }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">👔</div>
+            <div class="brand-text"><h2>GRH Système</h2><span>Gestion du Personnel</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Principal</div>
+            <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span>Tableau de Bord</a>
+            <div class="nav-section-label">Gestion</div>
+            <a href="employes.html" class="nav-item active"><span class="nav-icon">👥</span>Employés</a>
+            <a href="services.html" class="nav-item"><span class="nav-icon">🏢</span>Services</a>
+            <a href="bureaux.html" class="nav-item"><span class="nav-icon">🚪</span>Bureaux</a>
+            <a href="postes.html" class="nav-item"><span class="nav-icon">💼</span>Postes</a>
+            <a href="postes_superieurs.html" class="nav-item"><span class="nav-icon">⭐</span>Postes Supérieurs</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <div>
+                    <div class="user-name" id="sidebar-username">GRH</div>
+                    <div class="user-role">Gestionnaire RH</div>
+                </div>
+            </div>
+            <button class="btn-logout" id="btn-logout">🚪 Se déconnecter</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div class="topbar-title">
+                <h1>👤 Fiche Employé</h1>
+                <p>Détails et Suivi Professionnel</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="employes.html" class="btn btn-secondary btn-sm">← Retour</a>
+                <button class="btn btn-secondary btn-sm"
+                    onclick="window.open('attestation.html?id='+new URLSearchParams(window.location.search).get('id'),'_blank')">
+                    🖨️ Attestation de Travail
+                </button>
+                <button class="btn btn-primary btn-sm" id="btn-add-suivi">➕ Ajouter Suivi</button>
+                <button class="btn btn-warning btn-sm" id="btn-edit-emp" style="background:#f59e0b;color:#fff">✏️ Modifier</button>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <div class="detail-layout" style="display:grid;grid-template-columns:350px 1fr;gap:20px;">
+
+                <!-- FICHE EMPLOYÉ -->
+                <div>
+                    <div class="employee-card">
+                        <div class="employee-card-header">
+                            <div class="employee-avatar" id="emp-avatar">??</div>
+                            <div class="employee-name" id="emp-name">...</div>
+                            <div class="employee-post" id="emp-poste">...</div>
+                        </div>
+                        <div class="employee-card-body">
+                            <div class="info-row"><span class="info-label">📋 Matricule</span><span class="info-value" id="emp-matricule">...</span></div>
+                            <div class="info-row"><span class="info-label">📧 Email</span><span class="info-value" id="emp-email">...</span></div>
+                            <div class="info-row"><span class="info-label">📞 Tél</span><span class="info-value" id="emp-tel">...</span></div>
+                            <div class="info-row"><span class="info-label">🏢 Service</span><span class="info-value" id="emp-service">...</span></div>
+                            <div class="info-row"><span class="info-label">🚪 Bureau</span><span class="info-value" id="emp-bureau">...</span></div>
+                            <div class="info-row"><span class="info-label">📊 Échelon</span><span class="info-value" id="emp-echelon">...</span></div>
+                            <div class="info-row"><span class="info-label">📅 Entrée</span><span class="info-value" id="emp-entree">...</span></div>
+                            <div class="info-row"><span class="info-label">⭐ Poste Sup.</span><span class="info-value" id="emp-poste-sup">...</span></div>
+                            <div class="info-row"><span class="info-label">💼 Type</span><span class="info-value" id="emp-type">...</span></div>
+                            <div class="info-row"><span class="info-label">⚧ Sexe</span><span class="info-value" id="emp-sexe">...</span></div>
+                            <div class="info-row"><span class="info-label">📍 Adresse</span><span class="info-value" id="emp-adresse">...</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORIQUE & SUIVI -->
+                <div class="card">
+                    <div class="card-header"><span class="card-title">📋 Historique & Suivi</span></div>
+                    <div class="card-body">
+                        <div class="suivi-tabs">
+                            <button class="suivi-tab active" data-tab="conges"      id="tab-conges">🌴 Congés</button>
+                            <button class="suivi-tab"        data-tab="absences"    id="tab-absences">❌ Absences</button>
+                            <button class="suivi-tab"        data-tab="missions"    id="tab-missions">✈️ Missions</button>
+                            <button class="suivi-tab"        data-tab="sanctions"   id="tab-sanctions">⚠️ Sanctions</button>
+                            <button class="suivi-tab"        data-tab="promotions"  id="tab-promotions">⬆️ Promotions</button>
+                            <button class="suivi-tab"        data-tab="avancements" id="tab-avancements">📈 Avanc.</button>
+                            <button class="suivi-tab"        data-tab="departs"     id="tab-departs">🚪 Départs</button>
+                            <button class="suivi-tab"        data-tab="diplomes"    id="tab-diplomes">🎓 Diplômes</button>
+                        </div>
+                        <div class="suivi-panel active" id="panel-conges"><p class="empty-msg">Chargement...</p></div>
+                        <div class="suivi-panel" id="panel-absences"></div>
+                        <div class="suivi-panel" id="panel-missions"></div>
+                        <div class="suivi-panel" id="panel-sanctions"></div>
+                        <div class="suivi-panel" id="panel-promotions"></div>
+                        <div class="suivi-panel" id="panel-avancements"></div>
+                        <div class="suivi-panel" id="panel-departs"></div>
+                        <div class="suivi-panel" id="panel-diplomes"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ===== MODAL AJOUTER / MODIFIER SUIVI ===== -->
+<div class="modal-overlay" id="modal-suivi">
+    <div class="modal" style="max-width:520px;">
+        <div class="modal-header">
+            <h2 id="modal-suivi-title">➕ Nouvel évènement</h2>
+            <button class="modal-close" onclick="closeModal('modal-suivi')">✕</button>
+        </div>
+        <div class="modal-body">
+            <form id="form-suivi">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="suivi-type" class="form-control">
+                        <option value="conge">🌴 Congé</option>
+                        <option value="absence">❌ Absence</option>
+                        <option value="mission">✈️ Mission</option>
+                        <option value="sanction">⚠️ Sanction</option>
+                        <option value="promotion">⬆️ Promotion</option>
+                        <option value="avancement">📈 Avancement</option>
+                        <option value="depart">🚪 Départ</option>
+                        <option value="diplome">🎓 Diplôme</option>
+                    </select>
+                </div>
+                <div id="suivi-form-body"></div>
+                <div class="modal-footer" style="padding-top:15px;display:flex;gap:10px;justify-content:flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-suivi')">Annuler</button>
+                    <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="js/main.js?v=1.3"></script>
+<script src="js/employe_detail_v3.js?v=5"></script>
+</body>
+</html>

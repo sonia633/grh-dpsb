@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRH - Mon Espace</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .grid-2 { display:grid; grid-template-columns:350px 1fr; gap:20px; }
+        .info-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); }
+        .info-label { color:var(--text-muted); font-size:13px; }
+        .info-value { font-weight:600; font-size:13px; text-align:right; }
+        .suivi-block { margin-bottom:18px; }
+        .suivi-block h4 { margin:0 0 8px; font-size:14px; }
+        .mini-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .mini-table th { text-align:left; background:var(--primary); color:#fff; padding:7px 10px; }
+        .mini-table td { padding:7px 10px; border-bottom:1px solid var(--border); }
+        .empty { color:var(--text-muted); font-size:13px; padding:6px 0; }
+        .badge-statut { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+        .badge-en_attente { background:#fff3cd; color:#856404; }
+        .badge-accepte { background:#d1e7dd; color:#0a3622; }
+        .badge-refuse { background:#f8d7da; color:#842029; }
+        .form-group { margin-bottom:12px; }
+        .form-group label { display:block; font-weight:600; font-size:13px; margin-bottom:5px; color:var(--text-muted); }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .form-control { width:100%; box-sizing:border-box; padding:9px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; background:var(--card-bg); color:var(--text); }
+        .msg-ok { color:#0a3622; background:#d1e7dd; padding:8px 12px; border-radius:8px; font-size:13px; margin-top:12px; display:none; }
+        /* Modales (fenêtres de demande) */
+        .em-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center; padding:16px; }
+        .em-overlay.open { display:flex; }
+        .em-modal { background:var(--card-bg); border-radius:12px; width:100%; max-width:440px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+        .em-modal-head { display:flex; justify-content:space-between; align-items:center; padding:15px 20px; border-bottom:1px solid var(--border); }
+        .em-modal-head h3 { margin:0; font-size:17px; }
+        .em-close { background:none; border:none; font-size:20px; cursor:pointer; color:var(--text-muted); line-height:1; }
+        .em-modal-body { padding:18px 20px; }
+        .em-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:6px; }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">👔</div>
+            <div class="brand-text"><h2>GRH Système</h2><span>Espace Employé</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Mon compte</div>
+            <a href="espace_employe.html" class="nav-item active"><span class="nav-icon">👤</span>Mon Espace</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <div>
+                    <div class="user-name" id="sidebar-username">...</div>
+                    <div class="user-role">Employé</div>
+                </div>
+            </div>
+            <button class="btn-logout" id="btn-logout">🚪 Se déconnecter</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div class="topbar-title">
+                <h1>👤 Mon Espace</h1>
+                <p>Mon profil, mon suivi de carrière et mes demandes</p>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <div class="grid-2">
+
+                <!-- MON PROFIL (lecture seule) -->
+                <div>
+                    <div class="employee-card">
+                        <div class="employee-card-header">
+                            <div class="employee-avatar" id="emp-avatar">??</div>
+                            <div class="employee-name" id="emp-name">...</div>
+                            <div class="employee-post" id="emp-poste">...</div>
+                        </div>
+                        <div class="employee-card-body">
+                            <div class="info-row"><span class="info-label">📋 Matricule</span><span class="info-value" id="emp-matricule">...</span></div>
+                            <div class="info-row"><span class="info-label">📧 Email</span><span class="info-value" id="emp-email">...</span></div>
+                            <div class="info-row"><span class="info-label">📞 Tél</span><span class="info-value" id="emp-tel">...</span></div>
+                            <div class="info-row"><span class="info-label">🏢 Service</span><span class="info-value" id="emp-service">...</span></div>
+                            <div class="info-row"><span class="info-label">🚪 Bureau</span><span class="info-value" id="emp-bureau">...</span></div>
+                            <div class="info-row"><span class="info-label">📊 Échelon</span><span class="info-value" id="emp-echelon">...</span></div>
+                            <div class="info-row"><span class="info-label">📅 Entrée</span><span class="info-value" id="emp-entree">...</span></div>
+                            <div class="info-row"><span class="info-label">💼 Type</span><span class="info-value" id="emp-type">...</span></div>
+                            <div class="info-row"><span class="info-label">📍 Adresse</span><span class="info-value" id="emp-adresse">...</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DEMANDES + SUIVI -->
+                <div>
+                    <!-- Boutons de demande -->
+                    <div class="card" style="margin-bottom:20px;">
+                        <div class="card-header"><span class="card-title">📨 Faire une demande</span></div>
+                        <div class="card-body">
+                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary" id="btn-conge">🌴 Demander un congé</button>
+                                <button type="button" class="btn btn-secondary" id="btn-attestation">📄 Télécharger mon attestation</button>
+                            </div>
+                            <div class="msg-ok" id="msg-ok">✅ Demande enregistrée.</div>
+                        </div>
+                    </div>
+
+                    <!-- Suivi de carrière (lecture seule) -->
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">📋 Mon suivi de carrière</span></div>
+                        <div class="card-body" id="suivi-container">
+                            <p class="empty">Chargement...</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modale : Demande de congé -->
+<div class="em-overlay" id="modal-conge">
+    <div class="em-modal">
+        <div class="em-modal-head"><h3>🌴 Demande de congé</h3><button class="em-close" data-close="modal-conge">✕</button></div>
+        <div class="em-modal-body">
+            <form id="form-conge">
+                <div class="form-group">
+                    <label>Type de congé</label>
+                    <select id="c-type" class="form-control">
+                        <option>Annuel</option><option>Maladie</option>
+                        <option>Maternité</option><option>Sans solde</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Date début</label><input type="date" id="c-debut" class="form-control" required></div>
+                    <div class="form-group"><label>Date fin</label><input type="date" id="c-fin" class="form-control" required></div>
+                </div>
+                <div class="form-group"><label>Cause / motif</label><textarea id="c-motif" class="form-control" rows="3"></textarea></div>
+                <div class="em-actions">
+                    <button type="button" class="btn btn-secondary" data-close="modal-conge">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="js/espace_employe.js?v=4"></script>
+</body>
+</html>

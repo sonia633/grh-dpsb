@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRH - Tableau de Bord</title>
+    <meta name="description" content="Tableau de bord de gestion du personnel">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">👔</div>
+                <div class="brand-text">
+                    <h2>GRH Système</h2>
+                    <span>DPSB - Gestion du Personnel</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Principal</div>
+                <a href="dashboard.html" class="nav-item active">📊 Tableau de Bord</a>
+
+                <div class="nav-section-label">Gestion</div>
+                <a href="employes.html" class="nav-item">👥 Employés</a>
+                <a href="services.html" class="nav-item">🏢 Services</a>
+                <a href="bureaux.html" class="nav-item">🚪 Bureaux</a>
+                <a href="postes.html" class="nav-item">💼 Postes</a>
+                <a href="postes_superieurs.html" class="nav-item">⭐ Postes Supérieurs</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div>
+                        <div class="user-name" id="sidebar-username">GRH</div>
+                        <div class="user-role">Gestionnaire RH</div>
+                    </div>
+                </div>
+                <button class="btn-logout" id="btn-logout">🚪 Se déconnecter</button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h1>📊 Tableau de Bord</h1>
+                    <p>Vue générale du système de gestion du personnel DPSB</p>
+                </div>
+            </div>
+
+            <div class="page-content">
+
+                <!-- Statistiques -->
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon blue">👥</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-total">—</div>
+                            <div class="stat-label">Total Employés</div>
+                        </div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon blue">🌴</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-conges">—</div>
+                            <div class="stat-label">En Congé</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div class="stat-icon orange">⚠️</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-sanctions">—</div>
+                            <div class="stat-label">Sanctions</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card cyan">
+                        <div class="stat-icon cyan">✈️</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-missions">—</div>
+                            <div class="stat-label">En Mission</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <div class="stat-icon purple">⏳</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-attente">—</div>
+                            <div class="stat-label">Congés en Attente</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card red">
+                        <div class="stat-icon red">⚫</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-depart">—</div>
+                            <div class="stat-label">Départ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts répartition -->
+                <div class="charts-grid" style="margin-top:20px;">
+
+                    <div class="chart-card">
+                        <h3>📈 Statut des employés</h3>
+                        <div class="chart-container" style="height:250px;">
+                            <canvas id="chart-statut"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>🏢 Employés par service</h3>
+                        <div class="chart-container" style="height:250px;">
+                            <canvas id="chart-service"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>👥 Répartition par sexe</h3>
+                        <div class="chart-container" style="height:250px;">
+                            <canvas id="chart-sexe"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js?v=2"></script>
+    <script src="js/dashboard.js?v=2"></script>
+
+</body>
+
+</html>

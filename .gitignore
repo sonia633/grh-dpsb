@@ -1,0 +1,20 @@
+# ===== Secrets (NE JAMAIS publier) =====
+config/mailer.php
+
+# ===== Fichiers personnels / livrables locaux =====
+*.zip
+*.url
+prj_complet.sql
+Guide_BD_Localhost_GRH.pdf
+Questions_Reponses_Soutenance.pdf
+make_pdf.py
+make_qa_pdf.py
+make_portfolio_pdf.py
+
+# ===== Divers =====
+.claude/
+.vscode/
+unpacked/
+*.log
+Thumbs.db
+.DS_Store

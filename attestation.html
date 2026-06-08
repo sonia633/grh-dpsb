@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attestation de Travail</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            margin: 10mm auto;
+            border: 1px solid #d3d3d3;
+            border-radius: 5px;
+            background: white;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+            position: relative;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .company-sub {
+            font-size: 18px;
+            margin-top: 5px;
+        }
+        .title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            text-decoration: underline;
+            margin: 60px 0;
+            letter-spacing: 2px;
+        }
+        .content {
+            font-size: 18px;
+            line-height: 2.2;
+            text-align: justify;
+        }
+        .content strong {
+            font-size: 19px;
+            display: inline-block;
+            min-width: 150px;
+        }
+        .footer {
+            margin-top: 100px;
+            display: flex;
+            justify-content: flex-end;
+            text-align: center;
+            font-size: 18px;
+        }
+        .signature-box {
+            width: 300px;
+        }
+        .signature-title {
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .print-btn-container {
+            text-align: center;
+            margin: 20px;
+        }
+        .btn-print {
+            padding: 10px 25px;
+            font-size: 16px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-print:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-back {
+            padding: 10px 25px;
+            font-size: 16px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .btn-back:hover {
+            background-color: #5a6268;
+        }
+        
+        @media print {
+            body {
+                background-color: white;
+                margin: 0;
+            }
+            .container {
+                margin: 0;
+                border: none;
+                box-shadow: none;
+                width: 100%;
+                padding: 10mm;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-btn-container no-print">
+        <a href="#" onclick="window.close(); return false;" class="btn-back">Fermer</a>
+        <button class="btn-print" onclick="window.print()">🖨️ Imprimer l'Attestation</button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="company-name" style="font-size: 20px;">Ministère des finances</div>
+            <div class="company-sub">Direction générale du budget</div>
+            <div class="company-sub">Direction de programmation et suivi budgétaire</div>
+        </div>
+
+        <div class="title">
+            ATTESTATION DE TRAVAIL
+        </div>
+
+        <div class="content">
+            <p>Le Directeur de l'établissement certifie par la présente que :</p>
+            <p style="margin-left: 20px;">
+                <strong>Monsieur / Madame</strong>: <span id="att-nom">...</span><br>
+                <strong>Matricule</strong>: <span id="att-matricule">...</span><br>
+                <strong>Employé(e) en tant que</strong>: <span id="att-poste">...</span><br>
+                <strong>Date d'embauche</strong>: <span id="att-date-entree">...</span>
+            </p>
+            <p style="margin-top: 40px;">
+                La présente attestation est délivrée à l'intéressé(e) sur sa demande, pour servir et valoir ce que de droit.
+            </p>
+        </div>
+
+        <div class="footer">
+            <div class="signature-box">
+                <div>Fait le : <span id="att-date-today">...</span></div>
+                <div class="signature-title">La Direction</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const empId = new URLSearchParams(window.location.search).get('id');
+            try {
+                let e = null;
+                if (empId) {
+                    // Cas GRH : attestation d'un employé choisi
+                    const res = await apiCall('employes.php', 'GET', null, `id=${empId}`);
+                    if (res && res.success && res.data) e = res.data;
+                } else {
+                    // Cas employé connecté : sa propre attestation (téléchargement direct)
+                    const res = await apiCall('mon_espace.php', 'GET');
+                    if (res && res.success && res.data) e = res.data.profil;
+                }
+
+                if (e) {
+                    document.getElementById('att-nom').textContent = `${e.nom || ''} ${e.prenom || ''}`.toUpperCase();
+                    document.getElementById('att-matricule').textContent = e.matricule || 'Non spécifié';
+                    document.getElementById('att-poste').textContent = e.poste || 'Non spécifié';
+
+                    let dateEntree = e.date_entree;
+                    if (dateEntree) {
+                        const parts = dateEntree.split('-');
+                        if (parts.length === 3) dateEntree = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                    }
+                    document.getElementById('att-date-entree').textContent = dateEntree || 'Non spécifiée';
+                } else {
+                    alert("Impossible de charger les données de l'employé.");
+                }
+            } catch (error) {
+                console.error("Erreur:", error);
+            }
+            
+            const today = new Date();
+            const dd = String(today.getDate()).padStart(2, '0');
+            const mm = String(today.getMonth() + 1).padStart(2, '0'); 
+            const yyyy = today.getFullYear();
+            document.getElementById('att-date-today').textContent = dd + '/' + mm + '/' + yyyy;
+            
+            // Impression / téléchargement automatique
+            setTimeout(() => { window.print(); }, 600);
+        });
+    </script>
+</body>
+</html>

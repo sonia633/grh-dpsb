@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRH - Services</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">👔</div>
+                <div class="brand-text">
+                    <h2>GRH Système</h2><span>Gestion du Personnel</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Principal</div>
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span>Tableau de Bord</a>
+                <div class="nav-section-label">Gestion</div>
+                <a href="employes.html" class="nav-item"><span class="nav-icon">👥</span>Employés</a>
+                <a href="services.html" class="nav-item active"><span class="nav-icon">🏢</span>Services</a>
+                <a href="bureaux.html" class="nav-item"><span class="nav-icon">🚪</span>Bureaux</a>
+                <a href="postes.html" class="nav-item"><span class="nav-icon">💼</span>Postes</a>
+                <a href="postes_superieurs.html" class="nav-item"><span class="nav-icon">⭐</span>Postes Supérieurs</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div>
+                        <div class="user-name" id="sidebar-username">GRH</div>
+                        <div class="user-role">Gestionnaire RH</div>
+                    </div>
+                </div>
+                <button class="btn-logout" id="btn-logout">🚪 Se déconnecter</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h1>🏢 Gestion des Services</h1>
+                    <p>Gérer les services de l'organisation</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn btn-primary" id="btn-add">➕ Nouveau Service</button>
+                </div>
+            </div>
+            <div class="page-content">
+                <div class="card">
+                    <div class="card-header"><span class="card-title">🏢 Liste des Services</span><span id="count"
+                            style="font-size:13px;color:var(--text-muted)"></span></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Service</th>
+                                    <th>Description</th>
+                                    <th>Employés</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody">
+                                <tr>
+                                    <td colspan="5" style="text-align:center;padding:30px">⏳ Chargement...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal-form">
+        <div class="modal" style="max-width:480px;">
+            <div class="modal-header">
+                <h2 id="modal-title">➕ Nouveau Service</h2>
+                <button class="modal-close" onclick="closeModal('modal-form')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-item" data-mode="add" data-id="">
+                    <div class="form-group"><label>Libellé du service *</label><input type="text" id="f-libelle"
+                            class="form-control" required placeholder="Nom du service"></div>
+                    <div class="form-group"><label>Description</label><textarea id="f-desc" class="form-control"
+                            rows="3" placeholder="Description du service" style="resize:vertical"></textarea></div>
+                    <div class="modal-footer" style="padding:0;margin-top:16px;">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('modal-form')">Annuler</button>
+                        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            loadItems();
+            document.getElementById('btn-add').addEventListener('click', () => {
+                document.getElementById('form-item').reset();
+                document.getElementById('modal-title').textContent = '➕ Nouveau Service';
+                document.getElementById('form-item').dataset.mode = 'add';
+                document.getElementById('form-item').dataset.id = '';
+                openModal('modal-form');
+            });
+            document.getElementById('form-item').addEventListener('submit', handleSubmit);
+        });
+
+        async function loadItems() {
+            const res = await apiCall('services.php');
+            document.getElementById('count').textContent = `${res.data?.length || 0} service(s)`;
+            const tbody = document.getElementById('tbody');
+            if (!res.data?.length) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🏢</div><h3>Aucun service</h3></div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = res.data.map((s, i) => `<tr>
+        <td>${i + 1}</td>
+        <td><strong>🏢 ${s.libelle}</strong></td>
+        <td>${s.description || '—'}</td>
+        <td><span class="badge badge-info">👥 ${s.nb_employes}</span></td>
+        <td><div style="display:flex;gap:6px">
+            <button class="btn-icon btn-edit" onclick="editItem(${s.id})" title="Modifier">✏️</button>
+            <button class="btn-icon btn-delete" onclick="deleteItem(${s.id}, '${s.libelle}')" title="Supprimer">🗑️</button>
+        </div></td>
+    </tr>`).join('');
+        }
+
+        async function editItem(id) {
+            const res = await apiCall('services.php', 'GET', null, `id=${id}`);
+            const s = res.data;
+            document.getElementById('f-libelle').value = s.libelle;
+            document.getElementById('f-desc').value = s.description || '';
+            document.getElementById('modal-title').textContent = '✏️ Modifier le Service';
+            document.getElementById('form-item').dataset.mode = 'edit';
+            document.getElementById('form-item').dataset.id = id;
+            openModal('modal-form');
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const mode = e.target.dataset.mode;
+            const id = e.target.dataset.id;
+            const data = { libelle: document.getElementById('f-libelle').value, description: document.getElementById('f-desc').value };
+            const res = mode === 'edit' ? await apiCall('services.php', 'PUT', data, `id=${id}`) : await apiCall('services.php', 'POST', data);
+            if (res.success) { showToast(res.message, 'success'); closeModal('modal-form'); loadItems(); }
+            else showToast(res.message, 'error');
+        }
+
+        async function deleteItem(id, name) {
+            if (!confirmAction(`Supprimer le service "${name}" ?`)) return;
+            const res = await apiCall('services.php', 'DELETE', null, `id=${id}`);
+            if (res.success) { showToast(res.message, 'success'); loadItems(); }
+            else showToast(res.message, 'error');
+        }
+    </script>
+</body>
+
+</html>

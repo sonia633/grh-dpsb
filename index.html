@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RH - Connexion | Gestion du Personnel </title>
+    <meta name="description" content="Application de Gestion du Personnel - Connexion GRH">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="login-page">
+
+    <div class="login-card">
+
+        <div class="login-logo">
+            <div class="logo-icon">👔</div>
+            <h1>Gestion du Personnel de la DPSB</h1>
+            <p>Espace GRH — Connexion sécurisée</p>
+
+
+
+        </div>
+
+        <div class="error-msg" id="error-msg">
+            ❌ <span id="error-text">Identifiants incorrects.</span>
+        </div>
+
+        <form id="login-form" autocomplete="off">
+
+            <div class="form-group">
+                <label for="username">👤 Identifiant</label>
+                <input type="text" id="username" class="form-control" placeholder="Entrez votre identifiant" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">🔒 Mot de passe</label>
+                <input type="password" id="password" class="form-control" placeholder="Entrez votre mot de passe" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+<span id="btn-text">Se connecter</span>
+<div class="spinner" id="login-spinner"></div>
+</button>
+
+        </form>
+
+        <p style="text-align:center;margin-top:14px;">
+            <a href="#" id="forgot-link" style="color:rgba(255,255,255,0.6);font-size:13px;">Mot de passe oublié ?</a>
+        </p>
+
+        <p style="text-align:center;margin-top:20px;color:rgba(255,255,255,0.3);font-size:12px;">
+            © 2026 Application de Gestion du Personnel - DPSB
+        </p>
+
+    </div>
+
+    <script>
+        const API_BASE = window.location.pathname.replace(/\/[^/]*$/, '') + '/api';
+
+        fetch(`${API_BASE}/auth.php?action=check`, {
+                credentials: 'include'
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (d.logged_in) window.location.href = (d.role === 'employe') ? 'espace_employe.html' : 'dashboard.html';
+            })
+            .catch(() => {});
+
+        document.getElementById('login-form').addEventListener('submit', async(e) => {
+
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            const errorEl = document.getElementById('error-msg');
+            const spinner = document.getElementById('login-spinner');
+            const btnText = document.getElementById('btn-text');
+            const btn = document.getElementById('login-btn');
+
+            errorEl.style.display = 'none';
+
+            btn.disabled = true;
+            spinner.classList.add('show');
+            btnText.textContent = 'Connexion...';
+
+            try {
+
+                const res = await fetch(`${API_BASE}/auth.php?action=login`, {
+
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        username,
+                        password
+                    })
+
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+
+                    btnText.textContent = 'Connexion réussie';
+
+                    const dest = (data.user && data.user.role === 'employe') ? 'espace_employe.html' : 'dashboard.html';
+
+                    setTimeout(() => {
+
+                        window.location.href = dest;
+
+                    }, 500);
+
+                } else {
+
+                    document.getElementById('error-text').textContent = data.message;
+
+                    errorEl.style.display = 'block';
+
+                    btn.disabled = false;
+
+                    spinner.classList.remove('show');
+
+                    btnText.textContent = 'Se connecter';
+
+                }
+
+            } catch (err) {
+
+                document.getElementById('error-text').textContent =
+                    'Erreur de connexion au serveur. Vérifiez WAMP.';
+
+                errorEl.style.display = 'block';
+
+                btn.disabled = false;
+
+                spinner.classList.remove('show');
+
+                btnText.textContent = 'Se connecter';
+
+            }
+
+        });
+
+        document.getElementById('forgot-link').addEventListener('click', async (e) => {
+
+            e.preventDefault();
+
+            let username = document.getElementById('username').value.trim();
+            if (!username) username = (prompt("Entrez votre identifiant pour réinitialiser le mot de passe :") || '').trim();
+            if (!username) return;
+
+            try {
+
+                const res = await fetch(`${API_BASE}/forgot_password.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        username
+                    })
+                });
+
+                const data = await res.json();
+                alert(data.message);
+
+            } catch (err) {
+
+                alert("Erreur de connexion au serveur. Vérifiez WAMP.");
+
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>
