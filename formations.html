@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRH - Recommandation de formation</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .reco-badge {
+            display: inline-block; margin: 2px 3px; padding: 3px 10px;
+            border-radius: 12px; font-size: 12px; font-weight: 600;
+            background: #ede9fb; color: #5b3fb5;
+        }
+        .ia-note {
+            background: #eef4ff; color: #3b5bdb; border-radius: 8px;
+            padding: 10px 14px; font-size: 13px; margin-bottom: 16px;
+        }
+        .emp-cell strong { display: block; }
+        .emp-cell span { font-size: 12px; color: var(--text-muted); }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">👔</div>
+                <div class="brand-text"><h2>GRH Système</h2><span>Gestion du Personnel</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Principal</div>
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span>Tableau de Bord</a>
+                <div class="nav-section-label">Gestion</div>
+                <a href="employes.html" class="nav-item"><span class="nav-icon">👥</span>Employés</a>
+                <a href="services.html" class="nav-item"><span class="nav-icon">🏢</span>Services</a>
+                <a href="bureaux.html" class="nav-item"><span class="nav-icon">🚪</span>Bureaux</a>
+                <a href="postes.html" class="nav-item"><span class="nav-icon">💼</span>Postes</a>
+                <a href="postes_superieurs.html" class="nav-item"><span class="nav-icon">⭐</span>Postes Supérieurs</a>
+                <div class="nav-section-label">Intelligence Artificielle</div>
+                <a href="formations.html" class="nav-item active"><span class="nav-icon">🎓</span>Formations (IA)</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div>
+                        <div class="user-name" id="sidebar-username">GRH</div>
+                        <div class="user-role">Gestionnaire RH</div>
+                    </div>
+                </div>
+                <button class="btn-logout" id="btn-logout">🚪 Se déconnecter</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h1>🎓 Recommandation de formation</h1>
+                    <p>Formations suggérées pour chaque employé selon son profil</p>
+                </div>
+            </div>
+            <div class="page-content">
+                <div class="ia-note">
+                    🤖 Ces recommandations sont générées automatiquement à partir du profil de l'employé
+                    (poste, service, échelon, ancienneté). <em>Module d'aide à la décision RH.</em>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🎓 Formations recommandées</span>
+                        <span id="count" style="font-size:13px;color:var(--text-muted)"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Poste</th>
+                                    <th>Échelon</th>
+                                    <th>Ancienneté</th>
+                                    <th>Formations recommandées</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody">
+                                <tr><td colspan="5" style="text-align:center;padding:30px">⏳ Chargement...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js?v=2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            load();
+        });
+
+        function esc(t) {
+            return (t ?? '').toString().replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        }
+
+        async function load() {
+            const res = await apiCall('formations.php');
+            const list = res.data || [];
+            document.getElementById('count').textContent = `${list.length} employé(s)`;
+            const tbody = document.getElementById('tbody');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🎓</div><h3>Aucun employé</h3></div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(e => `
+                <tr>
+                    <td class="emp-cell"><strong>${esc(e.prenom)} ${esc(e.nom)}</strong><span>${esc(e.matricule)}</span></td>
+                    <td>${esc(e.poste) || '—'}</td>
+                    <td>Échelon ${e.echelon}</td>
+                    <td>${e.anciennete} an(s)</td>
+                    <td>${(e.recommandations || []).map(r => `<span class="reco-badge">🎓 ${esc(r)}</span>`).join('')}</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+
+</html>
